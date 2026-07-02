@@ -1,0 +1,16 @@
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    margin: 0px;
+    background-color: #343a40;
+    color: rgba(255, 0, 0, 0.849);
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+
+.btn:hover {
+    background-color: #0000005d;
+}

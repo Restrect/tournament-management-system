@@ -1,0 +1,180 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}{{ tournament.name }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Стили для кликабельных карточек команд */
+    .team-card-container {
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .team-card-container:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+
+    .team-card-container .card {
+        height: 100%;
+        transition: all 0.2s;
+    }
+
+    /* Ссылка на вид спорта не должна наследовать стили карточки */
+    .team-card-container .sport-link {
+        cursor: pointer;
+        z-index: 10;
+        position: relative;
+    }
+</style>
+
+<div class="mb-4">
+    <a href="{% url 'tournament-list' %}" class="btn btn-outline-light">
+        <i class="fas fa-arrow-left me-2"></i>Назад к турнирам
+    </a>
+</div>
+
+<div class="card tournament-card p-4 mb-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 class="mb-3" style="color: #FFD700;">{{ tournament.name }}</h1>
+            <div class="mb-3">
+                <span class="status-badge
+                    {% if tournament.dynamic_status == 'Текущий' %}status-ongoing
+                    {% elif tournament.dynamic_status == 'Предстоит' %}status-upcoming
+                    {% else %}status-completed{% endif %}">
+                    {{ tournament.dynamic_status }}
+                </span>
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <h2 class="text-warning" style="color: #FFD700 !important;">{{ tournament.get_prize_pool_display }}</h2>
+            <p class="text-muted" style="color: #FFFF99 !important;">Призовой фонд</p>
+        </div>
+    </div>
+
+    <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
+
+    <div class="row">
+        <div class="col-md-6">
+            <p style="color: #FFD700 !important;"><i class="fas fa-calendar me-2"></i><strong>Начало:</strong> {{ tournament.start_date|date:"d.m.Y" }}</p>
+            {% if tournament.end_date %}
+            <p style="color: #FFD700 !important;"><i class="fas fa-calendar-check me-2"></i><strong>Окончание:</strong> {{ tournament.end_date|date:"d.m.Y" }}</p>
+            {% endif %}
+            <p style="color: #FFD700 !important;"><i class="fas fa-users me-2"></i><strong>Команд:</strong> {{ tournament.get_registered_teams_count }}{% if tournament.max_teams %} / {{ tournament.max_teams }}{% endif %}</p>
+        </div>
+        <div class="col-md-6">
+            <p style="color: #FFD700 !important;"><i class="fas fa-list me-2"></i><strong>Формат:</strong> {{ tournament.get_format_type_display }}</p>
+            {% if tournament.official_url %}
+            <p style="color: #FFD700 !important;"><i class="fas fa-link me-2"></i><strong>Сайт:</strong> <a href="{{ tournament.official_url }}" target="_blank" class="text-warning" style="color: #FFD700 !important;">{{ tournament.official_url }}</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if tournament.description %}
+    <div class="mt-4">
+        <h5 style="color: #FFD700 !important;">Описание</h5>
+        <p style="color: #FFFF99 !important;">{{ tournament.description }}</p>
+    </div>
+    {% endif %}
+</div>
+
+{% if registered_teams %}
+<h3 class="mb-3" style="color: #FFD700 !important;"><i class="fas fa-users me-2"></i>Участники</h3>
+<div class="row mb-4">
+    {% for tt in registered_teams %}
+    <div class="col-md-6 col-lg-3 mb-3">
+        <!-- Контейнер карточки с data-атрибутом -->
+        <div class="team-card-container" data-team-url="/team/{{ tt.team.id }}/">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    {% if tt.team.logo %}
+                    <img src="{{ tt.team.logo.url }}" alt="{{ tt.team.name }}" class="img-fluid mb-2" style="max-height: 60px;">
+                    {% else %}
+                    <i class="fas fa-users fa-2x text-muted mb-2"></i>
+                    {% endif %}
+                    <h5 class="card-title" style="color: #FFD700 !important;">{{ tt.team.name }}</h5>
+                    {% if tt.seed_number %}
+                    <small class="text-muted" style="color: #FFFF99 !important;">Посев #{{ tt.seed_number }}</small>
+                    {% endif %}
+                    <p style="color: #FFD700 !important;">
+                        <i class="fas fa-futbol me-2"></i><strong>Вид спорта:</strong>
+                        {% if tournament.sport %}
+                            <!-- Отдельная ссылка на спорт -->
+                            <a href="{{ tournament.sport.get_absolute_url }}" class="text-warning sport-link">{{ tournament.sport.name }}</a>
+                        {% else %}
+                            <span class="text-muted">Не указан</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if matches %}
+<h3 class="mb-3" style="color: #FFD700 !important;"><i class="fas fa-gamepad me-2"></i>Матчи</h3>
+<div class="table-responsive">
+    <table class="table table-dark table-hover">
+        <thead>
+            <tr>
+                <th style="color: #FFD700 !important;">Время</th>
+                <th style="color: #FFD700 !important;">Команда 1</th>
+                <th style="color: #FFD700 !important;">Счёт</th>
+                <th style="color: #FFD700 !important;">Команда 2</th>
+                <th style="color: #FFD700 !important;">Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for match in matches %}
+            <tr>
+                <td style="color: #FFFF99 !important;">{{ match.scheduled_time|date:"d.m.Y H:i" }}</td>
+                <td style="color: #FFD700 !important;">{{ match.team1.name }}</td>
+                <td class="text-center" style="color: #FFD700 !important;">
+                    {% if match.status == 'completed' %}
+                        <strong>{{ match.team1_score }} : {{ match.team2_score }}</strong>
+                    {% else %}
+                        - : -
+                    {% endif %}
+                </td>
+                <td style="color: #FFD700 !important;">{{ match.team2.name }}</td>
+                <td>
+                    {% if match.status == 'completed' %}
+                        <span class="badge bg-success" style="background: #FFD700 !important; color: #000 !important;">Завершён</span>
+                    {% elif match.status == 'in_progress' %}
+                        <span class="badge bg-warning" style="background: #FFD700 !important; color: #000 !important;">Идёт</span>
+                    {% else %}
+                        <span class="badge bg-secondary" style="background: #FFD700 !important; color: #000 !important;">Запланирован</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Обработка клика по карточкам команд
+    document.querySelectorAll('.team-card-container').forEach(container => {
+        container.addEventListener('click', function(e) {
+            // Если клик был по ссылке на вид спорта - не перенаправляем
+            if (e.target.closest('.sport-link')) {
+                return;
+            }
+
+            // Переход на страницу команды
+            const teamUrl = this.getAttribute('data-team-url');
+            if (teamUrl) {
+                window.location.href = teamUrl;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

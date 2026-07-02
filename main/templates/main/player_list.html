@@ -1,0 +1,130 @@
+<!-- main/templates/main/player_list.html -->
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Игроки{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="section-title mb-4"><i class="fas fa-user me-2"></i>Игроки</h1>
+
+    <!-- Форма поиска -->
+    <div class="mb-4">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <input type="text" id="filter-name" class="form-control" placeholder="ФИО или ник">
+            </div>
+            <div class="col-md-3">
+                <input type="text" id="filter-team" class="form-control" placeholder="Команда">
+            </div>
+            <div class="col-md-3">
+                <input type="text" id="filter-sport" class="form-control" placeholder="Вид спорта">
+            </div>
+            <div class="col-md-3">
+                <input type="text" id="filter-country" class="form-control" placeholder="Страна">
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3" id="players-container">
+        {% for player in players %}
+        <div class="col-md-6 col-lg-4"
+             data-name="{{ player.last_name|lower }} {{ player.first_name|lower }} {% if player.patronymic %}{{ player.patronymic|lower }}{% endif %} {{ player.nickname|lower }}"
+             data-team="{% if player.team %}{{ player.team.name|lower }}{% endif %}"
+             data-sport="{% if player.sport %}{{ player.sport.name|lower }}{% endif %}"
+             data-country="{% if player.team %}{{ player.team.country|lower }}{% endif %}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <!-- ФИО в одной строке -->
+                    <h5 class="card-title">
+                        {{ player.last_name }} {{ player.first_name }}
+                        {% if player.patronymic %}{{ player.patronymic }}{% endif %}
+                        {% if player.nickname %} ({{ player.nickname }}){% endif %}
+                    </h5>
+
+                    <p class="mb-1">
+                        <i class="fas fa-futbol me-1"></i>{{ player.sport.name }}
+                    </p>
+
+                    {% if player.team %}
+                        <p class="mb-1">
+                            <i class="fas fa-users me-1"></i>{{ player.team.name }}
+                        </p>
+                        {% if player.team.country or player.team.city %}
+                            <p class="text-muted small mb-0">
+                                {{ player.team.country }}{% if player.team.city %}, {{ player.team.city }}{% endif %}
+                            </p>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted mb-1"><em>Индивидуальный участник</em></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-user fa-4x text-muted mb-3"></i>
+            <h3>Игроки не найдены</h3>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Сообщение "ничего не найдено" -->
+    <div id="no-results" class="d-none text-center mt-4">
+        <div class="alert alert-warning">Игроки не найдены.</div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const rows = document.querySelectorAll('#players-container .col-md-6');
+    const nameInput = document.getElementById('filter-name');
+    const teamInput = document.getElementById('filter-team');
+    const sportInput = document.getElementById('filter-sport');
+    const countryInput = document.getElementById('filter-country');
+    const noResultsEl = document.getElementById('no-results');
+
+    function filterItems() {
+        const nameQuery = (nameInput?.value || '').trim().toLowerCase();
+        const teamQuery = (teamInput?.value || '').trim().toLowerCase();
+        const sportQuery = (sportInput?.value || '').trim().toLowerCase();
+        const countryQuery = (countryInput?.value || '').trim().toLowerCase();
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const name = row.getAttribute('data-name') || '';
+            const team = row.getAttribute('data-team') || '';
+            const sport = row.getAttribute('data-sport') || '';
+            const country = row.getAttribute('data-country') || '';
+
+            const matchesName = !nameQuery || name.includes(nameQuery);
+            const matchesTeam = !teamQuery || team.includes(teamQuery);
+            const matchesSport = !sportQuery || sport.includes(sportQuery);
+            const matchesCountry = !countryQuery || country.includes(countryQuery);
+
+            if (matchesName && matchesTeam && matchesSport && matchesCountry) {
+                row.classList.remove('d-none');
+                visibleCount++;
+            } else {
+                row.classList.add('d-none');
+            }
+        });
+
+        if (noResultsEl) {
+            if (visibleCount === 0 && (nameQuery || teamQuery || sportQuery || countryQuery)) {
+                noResultsEl.classList.remove('d-none');
+            } else {
+                noResultsEl.classList.add('d-none');
+            }
+        }
+    }
+
+    [nameInput, teamInput, sportInput, countryInput].forEach(input => {
+        if (input) {
+            input.addEventListener('input', filterItems);
+        }
+    });
+});
+</script>
+{% endblock %}

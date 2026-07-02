@@ -1,0 +1,112 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Главная - Турниры{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-4 fw-bold mb-3">
+        <i class="fas fa-trophy text-warning me-3"></i>Турниры
+    </h1>
+    <p class="lead text-muted">Следи за лучшими соревнованиями</p>
+</div>
+
+{% if ongoing_tournaments %}
+<h2 class="section-title"><i class="fas fa-fire me-2"></i>Текущие турниры</h2>
+<div class="row mb-5">
+    {% for tournament in ongoing_tournaments %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card tournament-card h-100 p-3">
+            <div class="card-body">
+                <h3 class="card-title">{{ tournament.name }}</h3>
+                <div class="mb-2">
+                    <span class="status-badge status-ongoing">
+                        <i class="fas fa-circle me-1"></i>{{ tournament.dynamic_status }}
+                    </span>
+                </div>
+                <p class="card-text">
+                    <i class="fas fa-calendar me-2"></i>{{ tournament.start_date|date:"d.m.Y" }}
+                    {% if tournament.end_date %} - {{ tournament.end_date|date:"d.m.Y" }}{% endif %}
+                </p>
+                <p class="card-text">
+                    <i class="fas fa-money-bill-wave me-2"></i>Призовой фонд: <strong>{{ tournament.get_prize_pool_display }}</strong>
+                </p>
+                <p class="card-text">
+                    <i class="fas fa-users me-2"></i>Команд: {{ tournament.get_registered_teams_count }}
+                </p>
+                <a href="{% url 'tournament-detail' tournament.pk %}" class="btn btn-primary w-100">
+                    <i class="fas fa-eye me-2"></i>Подробнее
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if upcoming_tournaments %}
+<h2 class="section-title"><i class="fas fa-clock me-2"></i>Предстоящие турниры</h2>
+<div class="row mb-5">
+    {% for tournament in upcoming_tournaments %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 p-3">
+            <div class="card-body">
+                <h3 class="card-title">{{ tournament.name }}</h3>
+                <div class="mb-2">
+                    <span class="status-badge status-upcoming">
+                        <i class="fas fa-hourglass-half me-1"></i>{{ tournament.dynamic_status }}
+                    </span>
+                </div>
+                <p class="card-text">
+                    <i class="fas fa-calendar me-2"></i>Начало: {{ tournament.start_date|date:"d.m.Y" }}
+                </p>
+                <p class="card-text">
+                    <i class="fas fa-money-bill-wave me-2"></i>Призовой фонд: {{ tournament.get_prize_pool_display }}
+                </p>
+                <a href="{% url 'tournament-detail' tournament.pk %}" class="btn btn-outline-light w-100">
+                    Подробнее
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if recent_tournaments %}
+<h2 class="section-title"><i class="fas fa-check-circle me-2"></i>Завершённые турниры</h2>
+<div class="row">
+    {% for tournament in recent_tournaments %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 p-3">
+            <div class="card-body">
+                <h3 class="card-title">{{ tournament.name }}</h3>
+                <div class="mb-2">
+                    <span class="status-badge status-completed">
+                        <i class="fas fa-check me-1"></i>{{ tournament.dynamic_status }}
+                    </span>
+                </div>
+                <p class="card-text">
+                    <i class="fas fa-calendar-check me-2"></i>Завершён: {{ tournament.end_date|date:"d.m.Y" }}
+                </p>
+                <p class="card-text">
+                    <i class="fas fa-trophy me-2"></i>Призовой фонд: {{ tournament.get_prize_pool_display }}
+                </p>
+                <a href="{% url 'tournament-detail' tournament.pk %}" class="btn btn-outline-light w-100">
+                    Результаты
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if not ongoing_tournaments and not upcoming_tournaments and not recent_tournaments %}
+<div class="text-center py-5">
+    <i class="fas fa-trophy fa-4x text-muted mb-3"></i>
+    <h3>Турниры скоро появятся</h3>
+    <p class="text-muted">Следите за обновлениями!</p>
+</div>
+{% endif %}
+{% endblock %}

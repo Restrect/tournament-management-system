@@ -1,0 +1,73 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1 class="section-title mb-4"><i class="fas fa-trophy me-2"></i>{{ title }}</h1>
+
+<div class="mb-4">
+    <a href="{% url 'tournament-list' %}" class="btn btn-outline-light me-2">Все</a>
+    <a href="{% url 'tournament-list-status' 'upcoming' %}" class="btn btn-outline-light me-2">Предстоящие</a>
+    <a href="{% url 'tournament-list-status' 'ongoing' %}" class="btn btn-outline-light me-2">Текущие</a>
+    <a href="{% url 'tournament-list-status' 'completed' %}" class="btn btn-outline-light">Завершённые</a>
+</div>
+
+<div class="row">
+    {% for tournament in tournaments %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card tournament-card h-100 p-3">
+            <div class="card-body">
+                <h3 class="card-title">{{ tournament.name }}</h3>
+                <div class="mb-2">
+                    <span class="status-badge
+                        {% if tournament.dynamic_status == 'Текущий' %}status-ongoing
+                        {% elif tournament.dynamic_status == 'Предстоит' %}status-upcoming
+                        {% else %}status-completed{% endif %}">
+                        {{ tournament.dynamic_status }}
+                    </span>
+                </div>
+                <p class="card-text">
+                    <i class="fas fa-calendar me-2"></i>{{ tournament.start_date|date:"d.m.Y" }}
+                    {% if tournament.end_date %} - {{ tournament.end_date|date:"d.m.Y" }}{% endif %}
+                </p>
+                <p class="card-text">
+                    <i class="fas fa-money-bill-wave me-2"></i>{{ tournament.get_prize_pool_display }}
+                </p>
+                <p class="card-text">
+                    <i class="fas fa-users me-2"></i>Команд: {{ tournament.get_registered_teams_count }}
+                </p>
+                <a href="{% url 'tournament-detail' tournament.pk %}" class="btn btn-primary w-100">
+                    Подробнее
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="fas fa-trophy fa-4x text-muted mb-3"></i>
+        <h3>Турниры не найдены</h3>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a>
+        </li>
+        {% endif %}
+        <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперёд</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

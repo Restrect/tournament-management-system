@@ -1,0 +1,43 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    background-color: #201e1e8a;
+}
+
+main {
+    flex: 1;
+    padding: 20px;
+}
+
+footer {
+    margin-top: auto;
+    background-color: #dfd5d5b2;
+    padding: 20px;
+    text-align: center;
+}
+
+nav {
+    background-color: #343a40;
+    padding: 1rem;
+}
+
+nav a {
+    color: rgba(255, 0, 0, 0.849);
+    text-decoration: none;
+    margin-right: 20px;
+    padding: 10px 15px;
+}
+
+nav a:hover {
+    background-color: #0000005d;
+    border-radius: 4px;
+}

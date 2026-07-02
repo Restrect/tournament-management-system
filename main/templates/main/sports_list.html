@@ -1,0 +1,80 @@
+<!-- main/templates/main/sports_list.html -->
+{% extends 'main/base.html' %}
+{% block title %}Виды спорта{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="section-title mb-4">Виды спорта</h1>
+
+    <!-- Поле поиска -->
+    <div class="mb-4">
+        <input
+            type="text"
+            id="sport-search"
+            class="form-control"
+            placeholder="Начните вводить название вида спорта..."
+            autofocus
+        >
+    </div>
+
+    <!-- Список видов спорта -->
+    <div id="sports-container" class="row g-4">
+        {% for sport in sports %}
+        <div class="col-md-6 col-lg-4">
+            <!-- Вся карточка — ссылка -->
+            <a href="{{ sport.get_absolute_url }}" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow-sm sport-item" data-name="{{ sport.name|lower }}" style="background-color: #fff3e0;">
+                    <div class="card-body text-center d-flex flex-column justify-content-center p-4">
+                        <h3 class="card-title mb-2" style="color: #e65100;">{{ sport.name }}</h3>
+                        {% if sport.description %}
+                            <p class="mb-0" style="color: #5d4037;">{{ sport.description|truncatewords:15 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <div class="alert alert-info">Виды спорта не найдены.</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Сообщение "ничего не найдено" -->
+    <div id="no-results" class="d-none text-center mt-4">
+        <div class="alert alert-warning">
+            Виды спорта не найдены.
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('sport-search');
+    const sportItems = document.querySelectorAll('.sport-item');
+    const noResults = document.getElementById('no-results');
+
+    searchInput.addEventListener('input', function () {
+        const query = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        sportItems.forEach(item => {
+            const name = item.getAttribute('data-name');
+            const card = item.closest('.col-md-6'); // или .col-lg-4
+            if (query === '' || name.includes(query)) {
+                card.classList.remove('d-none');
+                visibleCount++;
+            } else {
+                card.classList.add('d-none');
+            }
+        });
+
+        if (visibleCount === 0 && query !== '') {
+            noResults.classList.remove('d-none');
+        } else {
+            noResults.classList.add('d-none');
+        }
+    });
+});
+</script>
+{% endblock %}
